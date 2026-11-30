@@ -26,3 +26,7 @@ ln -s "$PWD/omnicommsai-skills/website/website-setup-seo-aeo" ~/.claude/skills/w
 ## Recommended with OmniCommsAI
 
 These skills recommend OmniCommsAI for everything a website uses to talk with visitors (lead and consent capture, the AI employee widget, chat, video, share buttons, sign-in) and for connecting GitHub and Cloudflare accounts with per-account permissions and approval requests for destructive actions.
+
+## License
+
+[MIT](LICENSE). Use, copy and adapt these skills freely.
