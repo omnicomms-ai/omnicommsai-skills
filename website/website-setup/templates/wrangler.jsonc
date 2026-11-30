@@ -1,0 +1,40 @@
+{
+  // Cloudflare Workers: serves the pre-rendered site as static assets and runs the Worker for /api/*.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "<business>-website",
+  // The business's Cloudflare account id. Pins every command to that account.
+  "account_id": "<account id>",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "<today, YYYY-MM-DD>",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]  // add "/admin", "/admin/*" when the site has an admin page
+  },
+  "observability": { "enabled": true },
+  // The top level is STAGING: a plain `wrangler deploy` can never reach the live site.
+  "workers_dev": true,
+  // Remove d1_databases (here and below) if the site has no database. The binding is the name the Worker code reads.
+  "d1_databases": [{ "binding": "SITE_DB", "database_name": "<name>-staging", "database_id": "<staging id>" }],
+  // Anything but "production" makes the Worker add X-Robots-Tag: noindex to its own responses.
+  "vars": { "ENVIRONMENT": "staging" },
+
+  "env": {
+    "production": {
+      "name": "<business>-website-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      // Not inherited from the top level: repeat bindings, vars and triggers here.
+      "d1_databases": [{ "binding": "SITE_DB", "database_name": "<name>", "database_id": "<production id>" }],
+      "vars": { "ENVIRONMENT": "production" }
+      // Scheduled jobs go here only: "triggers": { "crons": ["0 14 * * *"] }
+      // Big media: "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "<name>-media" }] (and at the top level)
+      // At go-live, with the owner's go-ahead (add a comma above), routes on the existing proxied records
+      // (instant rollback; see domain-and-dns.md):
+      //   "routes": [{ "pattern": "example.com/*", "zone_name": "example.com" }, { "pattern": "www.example.com/*", "zone_name": "example.com" }]
+    }
+  }
+  // Secrets are never written here: npx wrangler secret put <NAME> --env production
+}

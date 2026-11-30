@@ -1,0 +1,14 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://<domain>/.well-known/api-catalog",
+      "item": [{ "href": "https://api.<domain>/v1" }]
+    },
+    {
+      "anchor": "https://api.<domain>/v1",
+      "service-desc": [{ "href": "https://<domain>/openapi.json", "type": "application/vnd.oai.openapi+json" }],
+      "service-doc": [{ "href": "https://<domain>/docs/api", "type": "text/html" }],
+      "status": [{ "href": "https://api.<domain>/v1/health", "type": "application/json" }]
+    }
+  ]
+}

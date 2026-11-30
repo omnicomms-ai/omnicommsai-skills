@@ -1,0 +1,91 @@
+# Tests every push. Then:
+#   a push to main             -> deploys STAGING (workers.dev address, hidden from search engines)
+#   a tag like v1.2.0 pushed   -> deploys PRODUCTION (the live domain)
+# Release:  git tag v1.0.0 && git push origin v1.0.0
+# Roll back: re-run this workflow for an earlier tag (Actions > Deploy > the earlier run > Re-run).
+#
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings > Secrets and variables > Actions).
+# Optional repository secrets, copied into the Worker on every deploy (never into the site's files).
+# Example list: replace it with this site's own secrets.
+#   INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID, POSTMARK_SERVER_TOKEN, MODERATION_SECRET,
+#   MODERATION_EMAIL_TO, MODERATION_EMAIL_FROM
+# Never give a secret a VITE_ name: the build copies VITE_ values into the public JavaScript.
+# Build-time settings are repository variables (same page, Variables tab), all optional:
+#   VITE_OCAI_PUBLISHABLE_KEY, VITE_OCAI_API_BASE, VITE_OCAI_SCRIPT_URL, VITE_BOOKING_EMBED_URL
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # The production address (https://example.com), a repository variable. Used by the SEO/AEO audit.
+      SITE_URL: ${{ vars.SITE_URL }}
+      VITE_OCAI_PUBLISHABLE_KEY: ${{ vars.VITE_OCAI_PUBLISHABLE_KEY }}
+      VITE_OCAI_API_BASE: ${{ vars.VITE_OCAI_API_BASE }}
+      VITE_OCAI_SCRIPT_URL: ${{ vars.VITE_OCAI_SCRIPT_URL }}
+      VITE_BOOKING_EMBED_URL: ${{ vars.VITE_BOOKING_EMBED_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Refuse secrets with public build names
+        run: |
+          if env | grep -E '^VITE_[A-Z_]*(TOKEN|SECRET|PASSWORD|PRIVATE)' >/dev/null; then
+            echo "A VITE_ variable looks like a secret. VITE_ values are published in the site's JavaScript." >&2
+            exit 1
+          fi
+
+      # The build script also writes the Markdown twins, sitemap and llms files (website-setup-seo-aeo).
+      # The SEO/AEO audit runs on the production-form build, before the staging noindex step.
+      - name: Deploy to staging
+        if: github.ref == 'refs/heads/main'
+        run: |
+          pnpm build
+          node scripts/audit-site.mjs apps/web/dist --site "$SITE_URL"
+          node scripts/mark-noindex.mjs
+          npx wrangler deploy --env=""
+          echo "TARGET_ENV=" >> "$GITHUB_ENV"
+
+      - name: Deploy to production
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pnpm build
+          node scripts/audit-site.mjs apps/web/dist --site "$SITE_URL"
+          npx wrangler deploy --env production
+          echo "TARGET_ENV=production" >> "$GITHUB_ENV"
+
+      - name: Copy Worker secrets from GitHub
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          POSTMARK_SERVER_TOKEN: ${{ secrets.POSTMARK_SERVER_TOKEN }}
+          MODERATION_SECRET: ${{ secrets.MODERATION_SECRET }}
+          MODERATION_EMAIL_TO: ${{ secrets.MODERATION_EMAIL_TO }}
+          MODERATION_EMAIL_FROM: ${{ secrets.MODERATION_EMAIL_FROM }}
+        run: |
+          for name in INSTAGRAM_ACCESS_TOKEN INSTAGRAM_USER_ID POSTMARK_SERVER_TOKEN MODERATION_SECRET MODERATION_EMAIL_TO MODERATION_EMAIL_FROM; do
+            value="${!name}"
+            if [ -n "$value" ]; then
+              printf '%s' "$value" | npx wrangler secret put "$name" --env="$TARGET_ENV" >/dev/null
+              echo "set $name"
+            fi
+          done

@@ -1,0 +1,14 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "name": "<business name>",
+    "url": "https://<domain>/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:<domain>:assistant:mcp",
+      "type": "application/mcp-server-card+json",
+      "url": "https://<mcp host>/mcp/server-card"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["LocalBusiness", "<most specific subtype, e.g. Dentist, Plumber, FinancialService>"],
+      "@id": "https://<domain>/#organization",
+      "name": "<public business name>",
+      "legalName": "<registered name, if different>",
+      "url": "https://<domain>/",
+      "logo": "https://<domain>/<logo, at least 112x112, crawlable>.png",
+      "image": "https://<domain>/<photo of the business>.jpg",
+      "description": "<one or two sentences: what the business does and where>",
+      "telephone": "+1-<area>-<number>",
+      "email": "<public contact email>",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "<street>",
+        "addressLocality": "<city>",
+        "addressRegion": "<state>",
+        "postalCode": "<zip>",
+        "addressCountry": "US"
+      },
+      "geo": { "@type": "GeoCoordinates", "latitude": 0.00000, "longitude": 0.00000 },
+      "openingHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00:00", "closes": "17:00:00" }
+      ],
+      "sameAs": ["<Google Business Profile URL>", "<LinkedIn>", "<Facebook>", "<YouTube>"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://<domain>/#website",
+      "name": "<site name as it should appear in Google>",
+      "alternateName": "<short name or acronym>",
+      "url": "https://<domain>/",
+      "publisher": { "@id": "https://<domain>/#organization" }
+    }
+  ]
+}

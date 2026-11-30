@@ -1,0 +1,10 @@
+# Production robots.txt. Replace <domain>. Staging uses noindex instead (see google-requirements.md §2).
+# Content-Signal: the owner's terms for search, AI answers (ai-input) and AI training (ai-train).
+# Ask the owner about ai-train before launch.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://<domain>/sitemap.xml
