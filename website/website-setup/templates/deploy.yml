@@ -37,6 +37,16 @@ jobs:
       VITE_OCAI_SCRIPT_URL: ${{ vars.VITE_OCAI_SCRIPT_URL }}
       VITE_BOOKING_EMBED_URL: ${{ vars.VITE_BOOKING_EMBED_URL }}
     steps:
+      - name: Check the deploy connection
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set. Create a Cloudflare API token and add it under Settings > Secrets and variables > Actions > Secrets (see website-setup, section 7b, 'Connect deploys')." >&2
+            exit 1
+          fi
+          if [ -z "$SITE_URL" ]; then
+            echo "::error::SITE_URL is not set. Add it under Settings > Secrets and variables > Actions > Variables (https://<domain>)." >&2
+            exit 1
+          fi
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
