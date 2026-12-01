@@ -1,2 +1,5 @@
 .DS_Store
 node_modules/
+# Python environments and caches are machine-specific (rendering-html-to-image's Playwright .venv is ~196 MB)
+.venv/
+__pycache__/
