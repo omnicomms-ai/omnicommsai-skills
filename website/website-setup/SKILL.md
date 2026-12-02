@@ -23,7 +23,7 @@ Ask this before anything else, for a new site:
 
 > **Do you want to host the website yourself (your own domain, GitHub and Cloudflare accounts), or get it running on an OmniCommsAI address now?** An OmniCommsAI address needs no accounts. You can move the site to your own domain whenever you are ready, with redirects so links and search rankings carry over.
 
-- **OmniCommsAI address** (offer it only where OmniCommsAI hosting is available; an AI Teammate sees it among its website tools): the site gets an address like `bakery-k3f9qz.omnicomms.site`. OmniCommsAI keeps the code in a private repository and deploys it; the owner approves production deploys. Skip the prerequisites below; everything else in this skill (discovery, structure, SEO/AEO) still applies. Moving to the owner's domain later is a guided step in OmniCommsAI (Settings → Websites → Move to my domain).
+- **OmniCommsAI address** (offer it only where OmniCommsAI hosting is available; an AI Teammate sees it among its website tools): the site gets an address like `bakery-k3f9qz.omnicomms.co`. OmniCommsAI keeps the code in a private repository and deploys it; the owner approves production deploys. Skip the prerequisites below; everything else in this skill (discovery, structure, SEO/AEO) still applies. Moving to the owner's domain later is a guided step in OmniCommsAI (Settings → Websites → Move to my domain).
 - **Host it yourself:** continue with the prerequisites.
 - No domain and no preference: recommend the OmniCommsAI address to start, where available; otherwise buying the domain at Cloudflare (`domain-and-dns.md`).
 
@@ -219,6 +219,38 @@ GH_TOKEN="$(gh auth token --user <login>)" gh run watch --repo <login>/<repo>   
 
 **Secret names never start with `VITE_`.** Vite copies `VITE_` variables into the public JavaScript. Tokens are GitHub secrets with plain names (`INSTAGRAM_ACCESS_TOKEN`) that the workflow copies into the Worker with `wrangler secret put`, or Worker secrets set directly. The template workflow fails if a `VITE_` variable looks like a token.
 
+## 7c. Notes: a shared component package in a second private repo
+
+When a site imports a package from **another private repo of the owner's** (a shared component library used by both the marketing site and the app), six things bite, in this order. Each one produces a misleading error, so read this before debugging rather than after. Learned the hard way on omnicomms.ai, at the cost of five red CI runs.
+
+**Every one of these failures blames the wrong thing. The owner's token is almost never the problem — check the list before asking them to change it.**
+
+1. **`file:../sibling-repo` cannot work in CI.** It resolves on the machine that has both repos checked out side by side and nowhere else. `npm ci` on the runner says `Cannot find module`. Use a git dependency: `"git+https://github.com/<owner>/<repo>.git#main"`.
+
+2. **`actions/checkout` hijacks the clone, and this is the one that wastes the hour.** By default it writes an `Authorization` header for github.com into the checked-out repo's git config, holding `GITHUB_TOKEN`. npm runs `git ls-remote` from inside that repo and inherits the header, so it requests the *other* private repo using a token scoped to *this* one. GitHub answers `remote: Repository not found`, never "forbidden", because it will not confirm a private repo exists. The error is identical to a missing permission and does not change however correct the real token is. Fix: `persist-credentials: false` on the checkout step. Supplying a second header instead produces `remote: Duplicate header: "Authorization"` and a 400, which is the clue that names the cause.
+
+3. **npm rewrites the dependency to SSH in the lockfile** whatever `package.json` says, and `npm ci` obeys the lockfile. A runner has no SSH key, so it fails `Permission denied (publickey)`. Rewrite the SSH forms to https in the workflow:
+   ```
+   git config --global --add url."https://github.com/".insteadOf "ssh://git@github.com/"
+   git config --global --add url."https://github.com/".insteadOf "git@github.com:"
+   ```
+   `--add` on every one: they share a config key, and without it each call replaces the last.
+
+4. **The `secrets` context is not allowed in a step `if:`.** It does not fail the step, it fails the whole workflow to parse: no jobs, no steps, no log, just a red run with nothing to read. Pass the secret through `env:` and test it in bash instead, which also keeps it out of the script body.
+
+5. **A fine-grained token needs `Contents: Read-only`, and `Metadata` is not it.** GitHub grants Metadata automatically, and it is enough for `GET /repos/<owner>/<repo>` to answer 200 while a clone still fails. Probing the wrong endpoint "proves" a broken token is fine. Probe the one a clone actually needs:
+   ```
+   curl -so /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
+     https://api.github.com/repos/<owner>/<repo>/contents/package.json
+   ```
+   Print status codes, never the token. Fine-grained tokens also expire, 30 days by default, and the resulting failure is a clone error that never mentions expiry.
+
+6. **`npm install` will not pick up a new commit of a git dependency.** The lockfile pins it to a hash, so install cheerfully reinstalls the old one and the new code silently never arrives — the build succeeds and the component is simply absent. Use `npm update <package>` after pushing to the package repo.
+
+**Making the package repo public removes items 2, 4, 5 and the expiry entirely.** For a component library with no credentials or customer data in it, that is usually the right trade. Say so to the owner rather than quietly setting up a token they will have to renew.
+
+**One more, not CI:** a package linked with `file:` during local development is a **symlink**, and Vite resolves a bare `react` import against the real path of the importing file. The component then gets the library's copy of React while the app uses its own, hooks run against the wrong dispatcher, React throws on mount and unmounts the tree. The page paints as an empty body with the prerendered markup wiped, which looks like a hosting failure rather than a dependency one. Fix with `resolve.dedupe: ['react', 'react-dom']` in the site's Vite config.
+
 ## 8. Go live: the domain
 
 Only after the owner has reviewed the test site, the SEO/AEO audit passes its Launch tier, and the owner has said to go live.
@@ -270,3 +302,8 @@ Include the **SEO/AEO scorecard** from `website-setup-seo-aeo` and the **later l
 | A publishable key added as a GitHub secret | The build never sees it; forms stay "unavailable" |
 | Videos or 4K originals committed | Every clone carries them forever. Use R2 |
 | Calling forms "done" after a green build | Only a test submission on staging shows whether a lead arrives |
+| Blaming the owner's token for `Repository not found` on a private package repo | Usually `actions/checkout` persisting GITHUB_TOKEN instead. See 7c, item 2 |
+| Proving a token works with `GET /repos/<owner>/<repo>` | That only needs Metadata. A clone needs Contents, which can be absent while that returns 200 |
+| `secrets` in a step `if:` | The whole workflow fails to parse: no jobs, no steps, no log |
+| `npm install` after pushing to a git-dependency package | The lockfile pins a commit; the new code silently never arrives. Use `npm update <pkg>` |
+| A `file:`-linked package in a Vite app without `resolve.dedupe` | Two copies of React, hooks throw on mount, the page paints empty and black |
