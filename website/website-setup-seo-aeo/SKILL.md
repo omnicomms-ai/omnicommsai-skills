@@ -54,6 +54,24 @@ A site evolves. Not everything ships on day one, but the owner always knows what
 | Signed, expiring video or image URLs | Keep them out of `thumbnailUrl` and `contentUrl` | Expect Google to index a video whose files expire |
 | Blocking AI | `Content-Signal` in robots.txt plus Cloudflare crawler settings | `nosnippet` sitewide (also removes the page from AI Overviews and normal snippets) |
 
+## Optimization: page speed
+
+Speed is part of being found: Core Web Vitals feed ranking, and a slow page loses the reader before the content loads. Full write-up, with the traps and the checks, in `optimization.md`. The short version:
+
+| Do | Why, in one line |
+|---|---|
+| One script per page (`() => import()` per route), with the page's chunks preloaded from its pre-rendered `<head>` | A single bundle made the home page download every page: 440 KB became about 170 KB compressed |
+| Keep the nav and router off the file that defines every page | One import of the page list puts every page back in every download |
+| **One stylesheet for the site**, joined with the base theme into one hashed file | Splitting CSS per page silently dropped rules pages borrowed from each other |
+| Load analytics on idle; replace an above-the-fold video embed with a poster and a play button | Both were on the critical path; the embed was the Largest Contentful Paint |
+| `.woff2` fonts, and `<link rel="preload" as="font" crossorigin>` for the ones on the first screen | A late font re-wrapped the headline: a layout shift of 0.15 |
+| In Cloudflare `_headers`, set `Cache-Control` only in rules that cannot overlap, never in `/*`; hashed output in its own folder | Every matching rule applies; two values in one header meant nothing was cached |
+| Run PageSpeed three times and quote the range | The mobile score moves several points between runs with no change |
+
+**Before pushing a speed change, diff every page's computed styles against a build of the last good commit**, at desktop and phone widths (`optimization.md`, "How to check"). A green build and one screenshot did not catch a site-wide style regression; that diff does.
+
+Do not report a metric as fixed until a run shows it improved. On the reference site LCP halved, while mobile Total Blocking Time went up and is still open.
+
 ## Scorecard to report (fill from the audit and the manual checks)
 
 ```
