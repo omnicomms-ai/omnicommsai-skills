@@ -7,3 +7,6 @@
 [submodule "video/omnicommsai-video-motion"]
 	path = video/omnicommsai-video-motion
 	url = https://github.com/omnicomms-ai/omnicommsai-video-motion.git
+[submodule "video/omnicommsai-video-sound"]
+	path = video/omnicommsai-video-sound
+	url = https://github.com/omnicomms-ai/omnicommsai-video-sound.git

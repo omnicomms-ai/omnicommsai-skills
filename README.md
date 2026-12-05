@@ -50,6 +50,7 @@ Each video skill is its own repository, included here as a git submodule under `
 |---|---|
 | [`omnicommsai-video-content`](https://github.com/omnicomms-ai/omnicommsai-video-content) | Editing or planning video: a launch video, a long form edit, short clips cut from longer footage, turning wide 16:9 video into vertical 9:16 clips with eleven named layouts, a face that is tracked and punched in on, green screen, logo placement, and a contact sheet of frames before any final render |
 | [`omnicommsai-video-presentation`](https://github.com/omnicomms-ai/omnicommsai-video-presentation) | Making a launch or product video from a website's own animated sections: recording them frame by frame, title cards by name, music, sound effects, a cloned narrator voice, and grading Log footage |
+| [`omnicommsai-video-sound`](https://github.com/omnicomms-ai/omnicommsai-video-sound) | A video needs sound: effects and background music made from a description and placed on the exact frame by measurement, the descriptions that worked, and a tool that takes a reference edit apart into its cutting rate, tempo and loudness so another video can be given the same feel |
 | [`omnicommsai-video-motion`](https://github.com/omnicomms-ai/omnicommsai-video-motion) | Not a skill: the shared animation library the two video skills use (eases by name, throw, overlap). It must sit beside them |
 
 ## Install
@@ -64,6 +65,7 @@ ln -s "$PWD/omnicommsai-skills/content/content-creation" ~/.claude/skills/conten
 ln -s "$PWD/omnicommsai-skills/content/content-creation/rendering-html-to-image" ~/.claude/skills/rendering-html-to-image
 ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-content" ~/.claude/skills/omnicommsai-video-content
 ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-presentation" ~/.claude/skills/omnicommsai-video-presentation
+ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-sound" ~/.claude/skills/omnicommsai-video-sound
 ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-motion" ~/.claude/skills/omnicommsai-video-motion
 ```
 
