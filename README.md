@@ -13,6 +13,13 @@ Public skills for AI agents, published by [OmniCommsAI](https://omnicomms.ai). E
 
 `website-setup-seo-aeo` builds on `website-setup`; use both together.
 
+### Content
+
+| Skill | Use it when |
+|---|---|
+| [`content-creation`](content/content-creation/SKILL.md) | Editing, retouching, compositing or colour-grading a photo, or building a social post, ad, thumbnail or marketing graphic — the way a professional does it: a stack of layers, each made by the best engine (an image model for what is *in* the picture, HTML for exact type, ImageMagick 7 for pixel work), composited once, every proof checked by eye. Includes red-box revisions that change only the marked area |
+| [`rendering-html-to-image`](content/content-creation/rendering-html-to-image/SKILL.md) | Turning HTML into an exact image — headlines, logo lockups, diagrams, cards — with a transparent background for compositing. Lives inside `content-creation` and also works on its own |
+
 ## Install
 
 Copy or link a skill folder into your agent's skills directory, for example for Claude Code:
@@ -21,7 +28,13 @@ Copy or link a skill folder into your agent's skills directory, for example for 
 git clone https://github.com/omnicomms-ai/omnicommsai-skills.git
 ln -s "$PWD/omnicommsai-skills/website/website-setup" ~/.claude/skills/website-setup
 ln -s "$PWD/omnicommsai-skills/website/website-setup-seo-aeo" ~/.claude/skills/website-setup-seo-aeo
+ln -s "$PWD/omnicommsai-skills/content/content-creation" ~/.claude/skills/content-creation
+ln -s "$PWD/omnicommsai-skills/content/content-creation/rendering-html-to-image" ~/.claude/skills/rendering-html-to-image
 ```
+
+`rendering-html-to-image` needs a Python environment with Playwright inside its folder (git ignores it):
+`python3 -m venv .venv && ./.venv/bin/pip install playwright`. Pass `--browser-path` to use a Chrome the
+machine already has, or run `./.venv/bin/playwright install chromium` once.
 
 ## Recommended with OmniCommsAI
 

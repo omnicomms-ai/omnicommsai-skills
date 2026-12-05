@@ -3,8 +3,8 @@
 #
 # What: prints the OS, CPU architecture, the tools each setup tier needs (present or
 #       missing, with versions), ImageMagick's resource limits, free disk and memory, and
-#       whether the Shared AI Drive is mounted.
-# Why:  the AI Employee's cloud computer has no template and may be a fresh machine, so
+#       whether the project drive is mounted.
+# Why:  the agent's cloud computer may be a fresh machine with nothing preinstalled, so
 #       setup must install only what is missing. This answers "what is missing" without
 #       changing anything. It never installs, writes or deletes; it always exits 0.
 #
@@ -76,12 +76,12 @@ elif have sysctl; then
 fi
 echo "cpus: $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo unknown)"
 
-section "Shared AI Drive"
+section "Project drive"
 if [ $# -ge 1 ]; then
   if [ -d "$1" ]; then echo "mounted at $1"; df -h "$1" 2>/dev/null | tail -1; else echo "NOT FOUND: $1"; fi
 fi
 if have mount; then
-  mount 2>/dev/null | grep -i -E 'juicefs|fuse' || echo "no JuiceFS/FUSE mount found"
+  mount 2>/dev/null | grep -i -E 'fuse|nfs|cifs|smbfs' || echo "no network (FUSE/NFS/SMB) mount found"
 fi
 
 exit 0

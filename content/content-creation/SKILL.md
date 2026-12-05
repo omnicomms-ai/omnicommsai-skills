@@ -9,19 +9,21 @@ description: Use when editing, retouching, compositing or color-grading a photo,
 
 A professional builds a final image as a **stack of layers**, each from the engine best at it, composited once at the end. Never flatten early.
 
-**Runs on** the AI Employee's Linux cloud computer — fresh, no template, possibly torn down mid-job. A Mac is only the dev harness.
+**Runs on** the agent's Linux cloud computer — assume it is fresh, has nothing preinstalled, and may be torn down mid-job (on OmniCommsAI, an AI Teammate's own computer). A laptop works too, for development.
+
+**In this folder:** `image-editor/` (ImageMagick 7, the Photoshop-to-command map) and `rendering-html-to-image/` (exact type and vector layers rendered from HTML) — both usable on their own, and linkable as separate skills.
 
 ## Before anything: probe, plan, set up
 
 1. `bash scripts/probe.sh <drive-mount>` — read-only report of what the machine has.
 2. Write `stack.md` (below). Its engines decide the setup **tiers** (core / type / cutout).
-3. Install only the missing tiers: `setup.md`. AI generation installs nothing; it goes through the platform's kie.ai tool.
+3. Install only the missing tiers: `setup.md`. AI generation installs nothing on the machine; it goes through your image-generation gateway, called as a tool so its key never lands on the computer.
 
 ## Which engine makes each layer
 
-Read `routing.md`. In short: *what is in* the image → kie.ai; exact type → `rendering-html-to-image --transparent`; pixel-exact work → ImageMagick 7 (`image-editor/SKILL.md`, recipes in `image-editor/photoshop-map.md`).
+Read `routing.md`. In short: *what is in* the image → the image-generation gateway; exact type → `rendering-html-to-image/render.py --transparent`; pixel-exact work → ImageMagick 7 (`image-editor/SKILL.md`, recipes in `image-editor/photoshop-map.md`).
 
-## Project layout (on the Shared AI Drive, employee's folder)
+## Project layout (on persistent storage — on OmniCommsAI, the agent's Shared AI Drive folder)
 
 ```
 <project>/

@@ -120,7 +120,7 @@ A mask is a grayscale image the same size as the base, **with no alpha channel**
 | Photoshop | Recipe | Why |
 |---|---|---|
 | ✅ Clone Stamp / patch | `magick in.png \( +clone -roll +0-310 \) patch_mask.png -composite out.png` | Copies clean pixels from 310 px below into the mask. Works only over flat, repeating texture |
-| Healing / Content-Aware Fill / Generative Fill | **Route to the generator.** Mark a red box on a copy, do a marked edit at 4K (`omnicomms-blog-imagery` §10b), then **paste only the box back** onto the original (`../routing.md`) | ImageMagick can't invent content, and the generator redraws the whole frame. Real people: see `../routing.md` |
+| Healing / Content-Aware Fill / Generative Fill | **Route to the generator.** Mark a red box on a copy, do a red-box marked edit at the model's highest resolution (`../routing.md` → Red-box marked edits), then **paste only the box back** onto the original (`../routing.md`) | ImageMagick can't invent content, and the generator redraws the whole frame. Real people: see `../routing.md` |
 | ✅ Frequency separation: split | `magick in.png -blur 0x6 low.png && magick in.png low.png -compose Mathematics -define compose:args=0,-1,1,0.5 -composite high.png` | Color and tone in `low`, texture in `high` |
 | ✅ Frequency separation: recombine | `magick low_edit.png high.png -compose Mathematics -define compose:args=0,1,1,-0.5 -composite out.png` | The exact inverse of the split |
 | ✅ Skin smoothing | `magick in.png \( +clone -selective-blur 0x4+10% \) skin_mask.png -composite out.png` | Smooths blotches and keeps pores and edges. Keep it subtle |
@@ -163,7 +163,7 @@ A mask is a grayscale image the same size as the base, **with no alpha channel**
 | Need | Recipe | Why |
 |---|---|---|
 | ✅ Headlines, any brand type (merge pass) | **Use `rendering-html-to-image`:** `render.py --html type.html --out type.png --width 1080 --height 1350 --scale 1 --transparent --browser-path <chrome> --measure .headline`, then composite `type.png` with `-compose Over` | Real kerning, weights, line breaks and emoji. The page must not paint a background on `html`/`body`. Verified: RGBA output, transparent corner, composites cleanly. Fallback: render white text on black and use the red channel as the alpha mask |
-| ✅ Small labels, watermark text | `magick -background none -fill white -font ./brand.ttf -pointsize 28 label:"© OmniComms" tag.png` | Fine for a single short line |
+| ✅ Small labels, watermark text | `magick -background none -fill white -font ./brand.ttf -pointsize 28 label:"© Example Co" tag.png` | Fine for a single short line |
 | ✅ Wrapped body copy | `-size 600x200 caption:"..."`, or `-pointsize 28 -size 600x caption:"..."` | Fixed: `caption:` picks a size only when you give both width and height; with width alone it wraps at the current pointsize (default 12). `pango:` markup has no delegate in this build (`magick -list format \| grep -i pango` shows `---`) |
 
 ## 11. Export and color management

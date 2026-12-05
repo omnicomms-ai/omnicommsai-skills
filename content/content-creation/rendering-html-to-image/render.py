@@ -55,7 +55,7 @@ def main() -> int:
     ap.add_argument("--transparent", action="store_true",
                     help="capture with a transparent background (RGBA PNG); the page must not "
                          "set a background colour on html/body")
-    # Cloud computers already carry a browser (e.g. Google Chrome on the AI Employee's VM). Driving it
+    # Cloud computers often already carry a browser (e.g. Google Chrome on an agent's VM). Driving it
     # avoids downloading Playwright's own Chromium (~150 MB) on every fresh machine.
     ap.add_argument("--browser-path", default=None,
                     help="path to an existing Chrome/Chromium binary to drive instead of "

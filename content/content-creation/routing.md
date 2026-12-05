@@ -8,32 +8,42 @@
 
 | Capability | Engine | How, on the cloud computer |
 |---|---|---|
-| **Generate a layer** (scene, background, product shot) | kie.ai, through the platform's generation tool | Call the tool with a model slug, prompt, aspect ratio and reference-image file IDs; it writes the result into the project's `layers/` on the drive |
-| **Edit content** (repaint garbled AI text, remove an object in front of detail, replace a sky) | kie.ai image-to-image with a **red-box marked reference** (`omnicomms-blog-imagery` §10b) → **paste back** (below) | Never accept the generator's whole frame; only the box comes back |
+| **Generate a layer** (scene, background, product shot) | an image model, through your image-generation gateway's tool | Call the tool with a model, prompt, aspect ratio and reference images; save the result into the project's `layers/` at once |
+| **Edit content** (repaint garbled AI text, remove an object in front of detail, replace a sky) | an image-to-image model with a **red-box marked reference** (below) → **paste back** (below) | Never accept the generator's whole frame; only the box comes back |
 | **Render a type layer** (headline, logo lockup, diagram, any exact text) | HTML → `rendering-html-to-image/render.py --transparent --browser-path <chrome>` at the final pixel size | Fallback if transparency fails: white text on black, use the red channel as the alpha mask |
-| **Background treatment** (mesh, grain, duotone, pattern) | HTML/CSS (`designing-hero-backgrounds`) | Rendered like a type layer |
+| **Background treatment** (gradient mesh, grain, duotone, pattern) | HTML/CSS, rendered like a type layer | Vary the treatment between pieces so a set never looks like one template |
 | **Edit pixels** (masks, grade, blend, shadow, vignette, sharpen, crop, colour) | ImageMagick 7 (`image-editor/`) | `magick` only |
-| **Cut out a subject** | `transparent-background` / `rembg` (cutout tier), or Recraft Remove Background / Seedream 5.5 transparent output through kie.ai | Real people: local tool first (see Real people) |
+| **Cut out a subject** | `transparent-background` / `rembg` (cutout tier), or a background-removal model through the gateway | Real people: local tool first (see Real people) |
 | **Remove a thin defect** (power line, wire, scratch over flat area) | ImageMagick line-kernel recipe (`photoshop-map.md` §7) | OpenCV `cv2.inpaint` is an option — unverified |
 | **Composite** | ImageMagick, from `stack.md` | One re-runnable command |
 | **View a proof** | the model's own vision | Load the PNG as an image (Read in Claude Code; the platform's view-image tool on the cloud computer) |
 | **Export** | ImageMagick | sRGB, `assets/sRGB2014.icc` embedded |
 
-## The generator gateway: kie.ai
+## The image-generation gateway
 
-- **One gateway, called through a platform tool — never from the machine.** The kie.ai key never lands
-  on the cloud computer and never appears in a command line. Tools take **our** model slugs, not
-  vendor names.
-- **Save immediately.** kie.ai deletes generated media after 14 days; the tool writes every result into
-  the drive, and `stack.md` records the file and the prompt.
-- **Rate limit:** 20 new tasks per 10 seconds per account. Tasks are asynchronous (callback or poll).
-- **Available (checked 2026-11-20):** Nano Banana 2 / 2.1 / Pro; Seedream 5.5 (edits keep unedited
-  regions; native transparent backgrounds) / 5.0 / 4.5; GPT Image 2.6 / 2.5 / 2; Flux 2 / 3; Ideogram v3
-  (+ edit); Qwen Image 3; Recraft Remove Background; upscalers (Kie up to 8×, Topaz, Recraft).
-- **Not available:** mask-based inpainting, outpainting and object-removal endpoints; Photoroom. Do these
-  with a red-box edit + paste back.
-- **Aspect ratios (Nano Banana):** 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9. Anything else:
-  pad to the nearest one, generate, crop back (recipe below).
+- **One gateway, called as a tool — never from the machine.** Its API key never lands on the cloud
+  computer and never appears in a command line (on OmniCommsAI, AI Teammates call the platform's image
+  tool).
+- **Save immediately.** Gateways commonly expire generated media after days or weeks; save every result
+  into the project, and record the file, model and prompt in `stack.md`.
+- **Respect its rate limit,** and expect tasks to be asynchronous (callback or poll).
+- **Typical models:** Google Nano Banana, ByteDance Seedream, OpenAI GPT Image, Flux, Ideogram, Qwen Image
+  — plus background removal and upscalers. Capabilities differ by model and gateway.
+- **If your gateway has no mask-based inpainting, outpainting or object removal,** do them with a red-box
+  edit + paste back (below).
+- **Aspect ratios (Google Nano Banana):** 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9. Anything
+  else: pad to the nearest one, generate, crop back (recipe below).
+
+## Red-box marked edits
+
+To change one area of an image with an image-to-image model:
+
+1. Draw a **red rectangle** around the area on a **copy** of the image.
+2. Send the marked copy as the reference image, at the highest resolution the model offers.
+3. Send **only the edit instruction**, never the original generation prompt — re-sending it invites a full
+   re-imagining. The shape that works: *"Reproduce the attached image exactly. Only edit the red marked
+   area. <the change>. Remove the red rectangle itself. Keep everything else the same."*
+4. Paste back only the box (next section), and check the result.
 
 ## Generator edits regenerate the whole frame — always paste back
 
@@ -99,14 +109,13 @@ magick gen.png -crop ${CW}x${CH}+$(( (GW-CW)/2 ))+$(( (GH-CH)/2 )) +repage -resi
 | OG / link card | 1200×630 | outer ~40 px |
 
 Safe-zone numbers are approximations — **verify against current platform docs** before relying on them.
-Export at exactly these sizes so the platform doesn't resize. `blog-to-social` has the wider platform
-list and captions.
+Export at exactly these sizes so the platform doesn't resize. For other networks and formats, check each
+platform's current published spec.
 
 ## Video (later — not part of the skill yet)
 
-kie.ai also carries Veo 3.1, Kling 4.0, Seedance 2.5, Wan 3.0 and Hailuo. The same rules will apply:
-gateway through a platform tool, save to the drive immediately, layer and composite rather than
-regenerate.
+Gateways also carry video models (Google Veo, Kling, Seedance, Wan, Hailuo). The same rules will apply:
+call the gateway as a tool, save results immediately, layer and composite rather than regenerate.
 
 ## References
 
