@@ -1,0 +1,9 @@
+[submodule "video/omnicommsai-video-content"]
+	path = video/omnicommsai-video-content
+	url = https://github.com/omnicomms-ai/omnicommsai-video-content.git
+[submodule "video/omnicommsai-video-presentation"]
+	path = video/omnicommsai-video-presentation
+	url = https://github.com/omnicomms-ai/omnicommsai-video-presentation.git
+[submodule "video/omnicommsai-video-motion"]
+	path = video/omnicommsai-video-motion
+	url = https://github.com/omnicomms-ai/omnicommsai-video-motion.git
