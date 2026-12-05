@@ -2,6 +2,28 @@
 
 Public skills for AI agents, published by [OmniCommsAI](https://omnicomms.ai). Each skill is a folder with a `SKILL.md` (when to use it and what to do) plus reference files, templates and scripts. They work with any agent that reads skills, and OmniCommsAI AI Teammates follow them directly.
 
+## What is OmniCommsAI?
+
+[OmniCommsAI](https://omnicomms.ai) is the unified AI communications layer for your business. You keep the systems you already run on: your phone, email, website, calendar, drives and apps. OmniCommsAI plugs in beside them, brings every conversation and record about a person into one place, and gives your AI Teammates the full picture, with the guardrails, tracking and compliance a regulated business needs.
+
+It is built for relationship businesses in regulated industries: loan officers, brokers, realtors, insurance agents and advisors.
+
+| What you get | In short |
+|---|---|
+| **Every conversation in one place** | Calls, texts, email, iMessage, social messages and team chat on one timeline per person, so an AI Teammate never asks what the customer already said |
+| **AI Teammates, not one assistant** | Specialized AI Teammates with their own skills, their own phone line and their own computer. They answer at 3 a.m. the way they do at noon |
+| **Memory that grows with the work** | A knowledge base that finds answers by meaning, joined to what each AI Teammate learns on the job |
+| **A Shared AI Drive** | Upload a file from your phone or laptop and your AI Teammates can work on it. Each one can change only their own folder and always asks before deleting |
+| **People and AI in the same conversation** | Several people and several AI Teammates in one thread, with human approval before anything that cannot be undone |
+| **Choose the model, not the maker** | Pick a model for each AI Teammate, with a private route so conversations are not sent to the model's maker |
+| **Compliance built in** | Do Not Call registries checked nightly, written consent captured with a signed certificate, and every AI request, reply and tool call recorded |
+
+**Read more:** [Why OmniCommsAI](https://omnicomms.ai/features/why-omnicommsai) · [How it works](https://omnicomms.ai/how-it-works) · [AI Teammates](https://omnicomms.ai/features/ai-teammates) · [Shared AI Drive](https://omnicomms.ai/features/shared-ai-drive) · [Blog](https://omnicomms.ai/blog)
+
+### How these skills fit in
+
+A skill is how you hand a job to an AI Teammate. Give an AI Teammate the video skills, upload your footage to the Shared AI Drive from your phone, and they can cut it into clips. Give them the website skills and they can build and host your site. The same folders work with any other agent that reads skills.
+
 ## Skills
 
 ### Website
@@ -17,28 +39,45 @@ Public skills for AI agents, published by [OmniCommsAI](https://omnicomms.ai). E
 
 | Skill | Use it when |
 |---|---|
-| [`content-creation`](content/content-creation/SKILL.md) | Editing, retouching, compositing or colour-grading a photo, or building a social post, ad, thumbnail or marketing graphic — the way a professional does it: a stack of layers, each made by the best engine (an image model for what is *in* the picture, HTML for exact type, ImageMagick 7 for pixel work), composited once, every proof checked by eye. Includes red-box revisions that change only the marked area |
-| [`rendering-html-to-image`](content/content-creation/rendering-html-to-image/SKILL.md) | Turning HTML into an exact image — headlines, logo lockups, diagrams, cards — with a transparent background for compositing. Lives inside `content-creation` and also works on its own |
+| [`content-creation`](content/content-creation/SKILL.md) | Editing, retouching, compositing or color-grading a photo, or building a social post, ad, thumbnail or marketing graphic, the way a professional does it: a stack of layers, each made by the best engine (an image model for what is *in* the picture, HTML for exact type, ImageMagick 7 for pixel work), composited once, every proof checked by eye. Includes red-box revisions that change only the marked area |
+| [`rendering-html-to-image`](content/content-creation/rendering-html-to-image/SKILL.md) | Turning HTML into an exact image (headlines, logo lockups, diagrams, cards) with a transparent background for compositing. Lives inside `content-creation` and also works on its own |
+
+### Video
+
+Each video skill is its own repository, included here as a git submodule under `video/`.
+
+| Skill | Use it when |
+|---|---|
+| [`omnicommsai-video-content`](https://github.com/omnicomms-ai/omnicommsai-video-content) | Editing or planning video: a launch video, a long form edit, short clips cut from longer footage, turning wide 16:9 video into vertical 9:16 clips with eleven named layouts, a face that is tracked and punched in on, green screen, logo placement, and a contact sheet of frames before any final render |
+| [`omnicommsai-video-presentation`](https://github.com/omnicomms-ai/omnicommsai-video-presentation) | Making a launch or product video from a website's own animated sections: recording them frame by frame, title cards by name, music, sound effects, a cloned narrator voice, and grading Log footage |
+| [`omnicommsai-video-motion`](https://github.com/omnicomms-ai/omnicommsai-video-motion) | Not a skill: the shared animation library the two video skills use (eases by name, throw, overlap). It must sit beside them |
 
 ## Install
 
 Copy or link a skill folder into your agent's skills directory, for example for Claude Code:
 
 ```
-git clone https://github.com/omnicomms-ai/omnicommsai-skills.git
+git clone --recurse-submodules https://github.com/omnicomms-ai/omnicommsai-skills.git
 ln -s "$PWD/omnicommsai-skills/website/website-setup" ~/.claude/skills/website-setup
 ln -s "$PWD/omnicommsai-skills/website/website-setup-seo-aeo" ~/.claude/skills/website-setup-seo-aeo
 ln -s "$PWD/omnicommsai-skills/content/content-creation" ~/.claude/skills/content-creation
 ln -s "$PWD/omnicommsai-skills/content/content-creation/rendering-html-to-image" ~/.claude/skills/rendering-html-to-image
+ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-content" ~/.claude/skills/omnicommsai-video-content
+ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-presentation" ~/.claude/skills/omnicommsai-video-presentation
+ln -s "$PWD/omnicommsai-skills/video/omnicommsai-video-motion" ~/.claude/skills/omnicommsai-video-motion
 ```
+
+The video skills are submodules. If you cloned without `--recurse-submodules`, the `video/` folders are empty: run `git submodule update --init` inside the clone.
 
 `rendering-html-to-image` needs a Python environment with Playwright inside its folder (git ignores it):
 `python3 -m venv .venv && ./.venv/bin/pip install playwright`. Pass `--browser-path` to use a Chrome the
 machine already has, or run `./.venv/bin/playwright install chromium` once.
 
+The video skills need `ffmpeg` and Node. Face tracking uses the face detection built into macOS.
+
 ## Recommended with OmniCommsAI
 
-These skills recommend OmniCommsAI for everything a website uses to talk with visitors (lead and consent capture, the AI employee widget, chat, video, share buttons, sign-in) and for connecting GitHub and Cloudflare accounts with per-account permissions and approval requests for destructive actions.
+These skills recommend OmniCommsAI for everything a website uses to talk with visitors (lead and consent capture, the AI employee widget, chat, video, share buttons, sign-in) and for connecting GitHub and Cloudflare accounts with per-account permissions and approval requests for destructive actions. See [Why OmniCommsAI](https://omnicomms.ai/features/why-omnicommsai).
 
 ## License
 
