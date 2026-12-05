@@ -48,7 +48,7 @@ Each video skill is its own repository, included here as a git submodule under `
 
 | Skill | Use it when |
 |---|---|
-| [`omnicommsai-video-content`](https://github.com/omnicomms-ai/omnicommsai-video-content) | Editing or planning video: a launch video, a long form edit, short clips cut from longer footage, turning wide 16:9 video into vertical 9:16 clips with eleven named layouts, a face that is tracked and punched in on, green screen, logo placement, and a contact sheet of frames before any final render |
+| [`omnicommsai-video-content`](https://github.com/omnicomms-ai/omnicommsai-video-content) | Editing or planning video: a launch video, a long form edit, short clips cut from longer footage, turning wide 16:9 video into vertical 9:16 clips with eleven named layouts, a face that is tracked and punched in on (on Linux, macOS or Windows), captions with four styles and a place for them in every layout, logo and account handle placement, green screen, a safe-area profile for each app (Instagram, TikTok, YouTube Shorts, Facebook Reels), a preview of a clip under an app's own controls, and a contact sheet of frames before any final render |
 | [`omnicommsai-video-presentation`](https://github.com/omnicomms-ai/omnicommsai-video-presentation) | Making a launch or product video from a website's own animated sections: recording them frame by frame, title cards by name, music, sound effects, a cloned narrator voice, and grading Log footage |
 | [`omnicommsai-video-sound`](https://github.com/omnicomms-ai/omnicommsai-video-sound) | A video needs sound: effects and background music made from a description and placed on the exact frame by measurement, the descriptions that worked, and a tool that takes a reference edit apart into its cutting rate, tempo and loudness so another video can be given the same feel |
 | [`omnicommsai-video-motion`](https://github.com/omnicomms-ai/omnicommsai-video-motion) | Not a skill: the shared animation library the two video skills use (eases by name, throw, overlap). It must sit beside them |
@@ -80,6 +80,29 @@ The video skills need `ffmpeg` and Node. Face tracking uses the face detection b
 ## Recommended with OmniCommsAI
 
 These skills recommend OmniCommsAI for everything a website uses to talk with visitors (lead and consent capture, the AI employee widget, chat, video, share buttons, sign-in) and for connecting GitHub and Cloudflare accounts with per-account permissions and approval requests for destructive actions. See [Why OmniCommsAI](https://omnicomms.ai/features/why-omnicommsai).
+
+## Versions
+
+Every change that is pushed gets a version number and a git tag, so you can stay on a version you like. [CHANGELOG.md](CHANGELOG.md) lists each version of this repository and which version of each video skill it points at. Each video skill has its own list of changes in its own repository.
+
+```
+git checkout v1.1.0                                              # this repository, at a version
+git -C video/omnicommsai-video-content checkout v1.1.0           # one video skill, at a version
+```
+
+A change that moves where something lands on screen by default (a face tile, a caption, a logo) is always listed with its old and new numbers, because it changes how your clips look.
+
+## What the video skills do together
+
+| You want | The skill | What you get back |
+|---|---|---|
+| Clips from a long recording | `omnicommsai-video-content` | Vertical clips in a named layout, with captions, your logo and handle placed for the app they are going to, and a contact sheet to approve first |
+| To see a clip before it is made | `omnicommsai-video-content` | A still of the clip under the app's own controls, with the covered area striped or blurred |
+| Sound that fits | `omnicommsai-video-sound` | Effects for each moment and music from three samples, placed on the exact frame by measurement |
+| A video that feels like one you admire | `omnicommsai-video-sound` | That reference edit's cutting rate, tempo and loudness, measured, and your video cut and scored to match |
+| A launch or product video | `omnicommsai-video-presentation` | Your own website's animated sections recorded and assembled with title cards and a narrator |
+
+Film wide, with the subject in the middle column of the camera's grid. Every one of these starts from that.
 
 ## License
 

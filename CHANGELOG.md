@@ -6,6 +6,11 @@ This repository's version moves whenever a skill in it changes. The four video s
 
 **How the numbers work** (version `MAJOR.MINOR.PATCH`): MAJOR for a change that moves or breaks what you already rely on; MINOR for something new; PATCH for a fix or a wording change.
 
+## v1.1.0
+
+- `omnicommsai-video-content` moves from v1.1.0 to [v1.2.0](https://github.com/omnicomms-ai/omnicommsai-video-content/blob/main/CHANGELOG.md): one wide shot of two people becomes a stacked clip, with each half following its own person.
+- README: the video content skill's entry now lists captions, the per-app safe-area profiles and the in-app preview; a Versions section says how to pin; a table shows what the video skills do together.
+
 ## v1.0.0
 
 First tagged version.
